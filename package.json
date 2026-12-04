@@ -1,0 +1,55 @@
+{
+  "name": "@termcard/embed",
+  "version": "0.1.0",
+  "description": "Put your Termcard business card on any web page: <termcard-card name=\"yourname\">, with the same menu, QR codes and languages as npx yourname.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.js",
+    "./auto": "./src/auto.js",
+    "./package.json": "./package.json"
+  },
+  "unpkg": "dist/termcard-embed.js",
+  "jsdelivr": "dist/termcard-embed.js",
+  "files": [
+    "src",
+    "dist"
+  ],
+  "sideEffects": [
+    "./src/auto.js",
+    "./dist/termcard-embed.js"
+  ],
+  "scripts": {
+    "build": "esbuild src/auto.js --bundle --format=esm --minify --target=es2022 --legal-comments=none --outfile=dist/termcard-embed.js",
+    "test": "node --test test/*.test.mjs",
+    "check": "npm run build && npm test",
+    "prepublishOnly": "npm run check"
+  },
+  "dependencies": {
+    "termcard": "^1.12.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  },
+  "keywords": [
+    "termcard",
+    "business-card",
+    "web-component",
+    "custom-element",
+    "embed",
+    "vcard",
+    "qr-code",
+    "portfolio",
+    "terminal"
+  ],
+  "homepage": "https://termcard.dev/embed",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/termcard/embed.git"
+  },
+  "bugs": "https://github.com/termcard/embed/issues",
+  "author": "Ahmet Erkan Paşahan (https://github.com/aepasahan)",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.18"
+  }
+}

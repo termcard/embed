@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>termcard-card demo</title>
+<style>
+  body { margin: 0; padding: 40px 16px; background: #f4f2ee; font: 16px/1.6 system-ui, sans-serif; color: #1c1c1f; }
+  main { max-width: 760px; margin: 0 auto; display: grid; gap: 28px; }
+  h1 { margin: 0; font-size: 28px; }
+  code { background: #e8e5de; padding: 2px 6px; border-radius: 5px; }
+</style>
+<script type="module" src="../dist/termcard-embed.js"></script>
+</head>
+<body>
+<main>
+  <h1>Hi, I'm Ahmet</h1>
+  <p>Say hello from my card below, or from your terminal: <code>npx aepasahan</code>.</p>
+  <termcard-card name="aepasahan"></termcard-card>
+  <p>A card from inline JSON:</p>
+  <termcard-card command="npx jane">
+    <script type="application/json">{ "name": "Jane Doe", "title": { "en": "Product designer", "tr": "Ürün tasarımcısı" }, "email": "jane@example.com", "website": "https://example.com", "links": ["https://github.com/jane"], "language": { "available": ["en", "tr"] }, "theme": "bloom" }</script>
+  </termcard-card>
+</main>
+</body>
+</html>
