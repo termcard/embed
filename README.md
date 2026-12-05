@@ -20,9 +20,9 @@ scan a QR code, switch language.
 [![Size](https://img.shields.io/badge/gzip-42%20kB-D7AF5F)](#good-to-know)
 [![Web component](https://img.shields.io/badge/web%20component-any%20framework-8A63D2)](#use-it-anywhere)
 [![Languages](https://img.shields.io/badge/languages-32-D7AF5F)](https://termcard.dev/docs/configuration#languages)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/termcard/embed/blob/main/LICENSE)
 
-<img src="docs/preview.png" width="860" alt="A personal website with a Termcard card on the right: the name, title, status and contact details, and a menu with Get in touch, Save contact, Show QR code and Language">
+<img src="https://raw.githubusercontent.com/termcard/embed/main/docs/preview.png" width="860" alt="A personal website with a Termcard card on the right: the name, title, status and contact details, and a menu with Get in touch, Save contact, Show QR code and Language">
 
 </div>
 
