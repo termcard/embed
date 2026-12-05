@@ -28,5 +28,5 @@ jobs:
           if npm view "@termcard/embed@$version" version >/dev/null 2>&1; then
             echo "@termcard/embed@$version is already published, skipping"
           else
-            npm publish --access public --provenance
+            npm publish --access public --provenance --loglevel verbose
           fi
