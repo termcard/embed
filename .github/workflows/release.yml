@@ -19,7 +19,7 @@ jobs:
         with:
           node-version: 22
           registry-url: https://registry.npmjs.org
-      - run: npm install -g npm@latest # trusted publishing needs npm 11.5 or newer
+      - run: npm install -g npm@latest # trusted publishing (OIDC, no token) needs npm 11.5 or newer
       - run: npm install --no-audit --no-fund
       - run: npm run check
       - name: Publish
@@ -30,5 +30,3 @@ jobs:
           else
             npm publish --access public --provenance
           fi
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
