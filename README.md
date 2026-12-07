@@ -46,7 +46,7 @@ Paste this where the card should appear. That's all.
 | 📇 | **Save contact** downloads your vCard, ready for their address book |
 | 📱 | **Show QR code** to scan your contact or website with a phone |
 | 🔗 | **Your website and profiles**, one click away |
-| 🌍 | **Their language**, picked from the browser (32 built in), with tabs to switch |
+| 🌍 | **Their language**, picked from the browser (32 built in), switchable from the menu |
 | ⌨️ | **Keyboard friendly**: arrow keys, <kbd>Enter</kbd>, <kbd>Esc</kbd> |
 
 The card is drawn by [Termcard](https://www.npmjs.com/package/termcard) itself, so it matches your terminal card
@@ -60,7 +60,8 @@ character for character, with your theme, layout and icons. On small screens it 
 | `src` | Loads your own `card.config.json` from a URL instead | `src="/card.config.json"` |
 | `lang` | Shows one language instead of the visitor's | `lang="tr"` |
 | `menu` | `"false"` shows the card without its menu | `menu="false"` |
-| `command` | The command in the title bar, for `src` and inline cards | `command="npx janedoe"` |
+| `appearance` | `"dark"` (default), `"light"` for light pages, or `"transparent"` | `appearance="light"` |
+| `command` | The card's command, for `src` and inline cards (used for the contact QR code) | `command="npx janedoe"` |
 
 Or put the config right in the page:
 
@@ -81,7 +82,7 @@ termcard-card {
   --termcard-radius: 8px;
   --termcard-background: #0b0b0c;
 }
-termcard-card::part(window) { box-shadow: none; }
+termcard-card::part(card) { box-shadow: none; }
 ```
 
 ### Events

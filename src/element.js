@@ -44,7 +44,7 @@ export async function loadCard(element, { fetch: get = globalThis.fetch } = {}) 
 }
 
 export class TermcardCard extends HTMLElement {
-  static observedAttributes = ['name', 'src', 'lang', 'menu', 'api'];
+  static observedAttributes = ['name', 'src', 'lang', 'menu', 'api', 'appearance'];
 
   #root = this.attachShadow({ mode: 'open' });
   #config = null;
@@ -56,7 +56,8 @@ export class TermcardCard extends HTMLElement {
   #loading = 0;
 
   connectedCallback() {
-    if (!this.#root.firstChild) this.#root.innerHTML = `<style>${STYLE}</style><div class="term" part="window"><div class="bar" part="bar"><span class="dots"><i></i><i></i><i></i></span><span class="title"></span><span class="tabs"></span><a class="brand" href="https://termcard.dev" target="_blank" rel="noopener" title="Make your own terminal business card">termcard</a></div><div class="body" part="body" tabindex="0"><div class="sk" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div></div>`;
+    // Just the card and its menu: no window chrome around it.
+    if (!this.#root.firstChild) this.#root.innerHTML = `<style>${STYLE}</style><div class="term" part="card"><div class="body" part="body" tabindex="0" role="group" aria-label="Business card"><div class="sk" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div></div>`;
     this.#root.querySelector('.body').addEventListener('keydown', (e) => this.#key(e));
     new ResizeObserver(() => this.#fit()).observe(this);
     this.load();
@@ -65,7 +66,7 @@ export class TermcardCard extends HTMLElement {
   attributeChangedCallback(attr, before, after) {
     if (before === after || !this.isConnected || !this.#root.firstChild) return;
     if (attr === 'lang' && this.#config) { this.#lang = pickLanguage(this.#config, after); this.#stack = []; this.render(); return; }
-    if (attr === 'menu' && this.#config) { this.render(); return; }
+    if ((attr === 'menu' || attr === 'appearance') && this.#config) { this.render(); return; }
     this.load();
   }
 
@@ -84,7 +85,6 @@ export class TermcardCard extends HTMLElement {
       this.dispatchEvent(new CustomEvent('termcard-load', { detail: { name: this.#config.name, command } }));
     } catch (error) {
       if (ticket !== this.#loading) return;
-      this.#root.querySelector('.title').textContent = this.getAttribute('name') ? `npx ${this.getAttribute('name')}` : 'termcard';
       this.#root.querySelector('.body').replaceChildren(appendAll(document.createElement('p'), [Object.assign(document.createElement('span'), { className: 'err', textContent: error.message })]));
       this.dispatchEvent(new CustomEvent('termcard-error', { detail: { message: error.message } }));
     }
@@ -100,15 +100,13 @@ export class TermcardCard extends HTMLElement {
     const term = this.#root.querySelector('.term');
     const background = Array.isArray(theme.background) || (theme.background && theme.background !== 'default');
     const vars = {
-      '--card-text': theme.text === 'default' ? '#ececec' : theme.text,
-      '--menu-text': background || theme.text === 'default' ? '#ececec' : theme.text,
+      '--card-text': theme.text === 'default' ? 'var(--default-text)' : theme.text,
+      '--menu-text': background || theme.text === 'default' ? 'var(--default-text)' : theme.text,
       '--card-muted': theme.muted, '--card-faint': theme.faint, '--card-accent': theme.accent,
       '--card-bg': Array.isArray(theme.background) ? `linear-gradient(90deg, ${theme.background.join(', ')})` : background ? theme.background : 'transparent',
     };
     for (const [k, v] of Object.entries(vars)) term.style.setProperty(k, v);
 
-    this.#root.querySelector('.title').textContent = this.#command || config.name;
-    this.#renderTabs();
 
     const body = this.#root.querySelector('.body');
     body.dir = textDirection(lang, config.strings);
@@ -161,9 +159,14 @@ export class TermcardCard extends HTMLElement {
     }
     body.replaceChildren(...nodes);
     this.#fit();
+    // Menus and QR views are narrower than the card: keep the card's width so the box doesn't jump.
+    if (!view) term.style.minWidth = '';
+    if (!view) this.#cardWidth = term.offsetWidth;
+    else if (this.#cardWidth) term.style.minWidth = `${Math.min(this.#cardWidth, this.offsetWidth)}px`;
   }
 
   #entriesCache = [];
+  #cardWidth = 0;
 
   #entries(t, iconSet) {
     const view = this.#stack.at(-1);
@@ -175,17 +178,6 @@ export class TermcardCard extends HTMLElement {
     const pkg = !hosted && this.#command.match(/^npx (\S+)$/)?.[1];
     return buildMenu({ ...this.#config, icons: iconSet }, this.#lang, t, sys, hosted ? { contactUrl: `https://termcard.dev/${hosted}` } : { packageName: pkg || undefined })
       .filter((entry) => entry.id !== 'exit');
-  }
-
-  #renderTabs() {
-    const tabs = this.#root.querySelector('.tabs');
-    const available = this.#config.language.available;
-    tabs.replaceChildren(...(available.length > 1 ? available.map((code) => {
-      const b = Object.assign(document.createElement('button'), { type: 'button', textContent: code.toUpperCase(), title: languageName(code, this.#config.strings) });
-      b.setAttribute('aria-pressed', String(code === this.#lang));
-      b.addEventListener('click', () => { this.#lang = code; this.#stack = []; this.#status = null; this.render(); });
-      return b;
-    }) : []));
   }
 
   #select(i) {
@@ -208,8 +200,8 @@ export class TermcardCard extends HTMLElement {
       this.#stack.push({
         title: t('action.language'),
         items: this.#config.language.available.map((code) => ({
-          label: languageName(code, this.#config.strings),
-          hint: code === this.#lang ? '✓' : '',
+          label: `${languageName(code, this.#config.strings)}${code === this.#lang ? '  ✓' : ''}`,
+          hint: t('hint.language'),
           run: async () => { this.#lang = code; this.#stack = []; this.#selected = 0; return { rendered: true }; },
         })),
       });

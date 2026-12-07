@@ -1,23 +1,21 @@
-// The terminal window's look, kept inside the shadow root. Override from the page with CSS variables
-// (--termcard-font-size, --termcard-font, --termcard-radius, --termcard-background) or ::part(window|bar|body).
+// The card and its menu, kept inside the shadow root. appearance="dark" (default), "light" or "transparent".
+// Override from the page with CSS variables (--termcard-font-size, --termcard-font, --termcard-radius,
+// --termcard-background) or ::part(card|body).
 export const STYLE = `
 :host { display: block; max-width: 100%; min-width: 0; contain: inline-size; color-scheme: dark; }
 :host([hidden]) { display: none; }
-.term { --card-text: #ececec; --card-muted: #8a8a8a; --card-faint: #6c6c6c; --card-accent: #87afd7; --line: rgba(255,255,255,.09);
-  background: var(--termcard-background, #111113); border: 1px solid var(--line); border-radius: var(--termcard-radius, 14px); overflow: hidden;
-  box-shadow: 0 24px 60px rgba(0,0,0,.35), 0 0 60px color-mix(in srgb, var(--card-accent) 10%, transparent); }
-.bar { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-bottom: 1px solid var(--line);
-  font: 500 12px/1 var(--termcard-font, "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace); color: #6c6c6c; }
-.dots { display: flex; gap: 6px; } .dots i { width: 10px; height: 10px; border-radius: 50%; background: #2a2a2e; }
-.dots i:nth-child(1) { background: #ff5f57; } .dots i:nth-child(2) { background: #febc2e; } .dots i:nth-child(3) { background: #28c840; }
-.title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tabs { display: flex; gap: 2px; flex-wrap: wrap; justify-content: flex-end; }
-.tabs button { appearance: none; border: 0; background: transparent; color: #6c6c6c; font: 600 11px/1 inherit; font-family: inherit; padding: 5px 6px; border-radius: 5px; cursor: pointer; }
-.tabs button:hover { color: #ececec; background: #1f1f23; }
-.tabs button[aria-pressed="true"] { color: var(--card-accent); background: color-mix(in srgb, var(--card-accent) 14%, transparent); }
-.brand { color: #6c6c6c; text-decoration: none; font-weight: 600; } .brand:hover { color: #d7af5f; }
-.body { position: relative; padding: 16px 18px 18px; overflow: hidden; outline: none;
-  font: var(--termcard-font-size, 14px)/1.45 var(--termcard-font, "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace); color: #ececec; }
+.term { --default-text: #ececec; --card-text: #ececec; --card-muted: #8a8a8a; --card-faint: #6c6c6c; --card-accent: #87afd7; --line: rgba(255,255,255,.09);
+  display: inline-block; max-width: 100%; vertical-align: top;
+  background: var(--termcard-background, #111113); border-radius: var(--termcard-radius, 14px); overflow: hidden;
+  box-shadow: 0 18px 50px rgba(0,0,0,.28); }
+:host([appearance="light"]) { color-scheme: light; }
+:host([appearance="light"]) .term { --default-text: #18181b; --card-muted: #5f5f66; --card-faint: #a1a1aa; --line: rgba(0,0,0,.08);
+  background: var(--termcard-background, #ffffff); box-shadow: 0 1px 2px rgba(0,0,0,.05), 0 10px 30px rgba(0,0,0,.08); border: 1px solid #e7e7e9; }
+:host([appearance="light"]) .body { color: var(--default-text); }
+:host([appearance="light"]) .sk i { background: linear-gradient(90deg, #f1f1f3, #e7e7ea, #f1f1f3); background-size: 200% 100%; }
+:host([appearance="transparent"]) .term { background: transparent; box-shadow: none; }
+.body { position: relative; padding: 18px 20px 16px; overflow: hidden; outline: none;
+  font: var(--termcard-font-size, 14px)/1.45 var(--termcard-font, "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace); color: var(--default-text); }
 .body:focus-visible { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--card-accent) 60%, transparent); }
 .card { display: inline-block; white-space: pre; border: 1px solid var(--card-faint); padding: 1.1em 1.8em; border-radius: 9px; color: var(--card-text); background: var(--card-bg, transparent); }
 .card.b-square { border-radius: 0; } .card.b-double { border: 3px double var(--card-faint); border-radius: 0; }
