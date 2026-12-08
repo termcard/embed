@@ -1,6 +1,6 @@
 {
   "name": "@termcard/embed",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Put your Termcard business card on any web page: <termcard-card name=\"yourname\">, with the same menu, QR codes and languages as npx yourname.",
   "type": "module",
   "exports": {
@@ -25,7 +25,7 @@
     "prepublishOnly": "npm run check"
   },
   "dependencies": {
-    "termcard": "^1.12.0"
+    "termcard": "^1.13.0"
   },
   "devDependencies": {
     "esbuild": "^0.28.2"
