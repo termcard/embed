@@ -33,6 +33,9 @@ export const STYLE = `
 .menu li.on { color: var(--menu-text, var(--card-text)); font-weight: 700; }
 .menu li.on::before { content: "›"; position: absolute; left: 0; color: var(--card-accent); }
 .menu .ic { color: var(--card-accent); }
+.menu li.cta:not(.on) { color: var(--card-accent); }
+.view-text.styled { white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 8px; }
+.view-text a { color: inherit; text-decoration: none; } .view-text a:hover span { text-decoration: underline; text-underline-offset: 3px; }
 .hint { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); color: var(--card-faint); white-space: pre-wrap; font-size: .92em; }
 .credit { display: inline-block; margin-top: 8px; color: var(--card-faint); font-size: .9em; text-decoration: none; } .credit:hover { color: var(--card-accent); }
 .err { color: #e0a06b; }

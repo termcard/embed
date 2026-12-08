@@ -132,7 +132,14 @@ export class TermcardCard extends HTMLElement {
         box.innerHTML = view.qr; // generated SVG, no user text
         nodes.push(box);
       }
-      for (const line of view.text ?? []) nodes.push(Object.assign(document.createElement('div'), { className: 'view-text', textContent: line }));
+      if (view.segments?.length) {
+        // Styled lines (job details): the engine's own segments, rendered and escaped by Termcard.
+        const block = Object.assign(document.createElement('div'), { className: 'view-text styled' });
+        block.innerHTML = toHtml(view.segments);
+        nodes.push(block);
+      } else {
+        for (const line of view.text ?? []) nodes.push(Object.assign(document.createElement('div'), { className: 'view-text', textContent: line }));
+      }
     }
 
     const showMenu = config.menu.enabled && this.getAttribute('menu') !== 'false';
@@ -141,7 +148,7 @@ export class TermcardCard extends HTMLElement {
       this.#selected = Math.min(this.#selected, entries.length - 1);
       const list = Object.assign(document.createElement('ul'), { className: 'menu', role: 'menu' });
       entries.forEach((entry, i) => {
-        const li = Object.assign(document.createElement('li'), { role: 'menuitem', className: i === this.#selected ? 'on' : '' });
+        const li = Object.assign(document.createElement('li'), { role: 'menuitem', className: [i === this.#selected && 'on', entry.highlight && 'cta'].filter(Boolean).join(' ') });
         if (entry.icon) li.append(Object.assign(document.createElement('span'), { className: 'ic', textContent: `${entry.icon} ` }));
         li.append(entry.label);
         li.addEventListener('pointerenter', () => this.#select(i));
@@ -158,11 +165,12 @@ export class TermcardCard extends HTMLElement {
       nodes.push(appendAll(Object.assign(document.createElement('a'), { className: 'credit', href: 'https://termcard.dev', target: '_blank', rel: 'noopener' }), [CREDIT_TEXT]));
     }
     body.replaceChildren(...nodes);
-    this.#fit();
     // Menus and QR views are narrower than the card: keep the card's width so the box doesn't jump.
-    if (!view) term.style.minWidth = '';
+    // Views take the card's width exactly: long lines (job descriptions) wrap instead of widening the box.
+    if (!view) { term.style.minWidth = ''; term.style.width = ''; }
+    else if (this.#cardWidth) { const w = `${Math.min(this.#cardWidth, this.offsetWidth)}px`; term.style.minWidth = w; term.style.width = w; }
+    this.#fit();
     if (!view) this.#cardWidth = term.offsetWidth;
-    else if (this.#cardWidth) term.style.minWidth = `${Math.min(this.#cardWidth, this.offsetWidth)}px`;
   }
 
   #entriesCache = [];
@@ -208,7 +216,7 @@ export class TermcardCard extends HTMLElement {
     } else if (result?.view?.kind === 'qr') {
       this.#stack.push({ title: result.view.title, qr: qrSvg(result.view.modules), text: [result.view.hint] });
     } else if (result?.view?.kind === 'list') {
-      this.#stack.push({ title: result.view.title, text: result.view.text, items: result.view.items });
+      this.#stack.push({ title: result.view.title, text: result.view.text, segments: result.view.segments, items: result.view.items });
     } else if (result && 'status' in result) {
       this.#status = result.status;
     }
